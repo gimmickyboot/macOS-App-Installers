@@ -2002,20 +2002,31 @@ def scrape_teamviewerqs(session: requests.Session, app: App) -> Result:
     if not app.app_url:
         raise ValueError("app_url is required")
 
-    soup = BeautifulSoup(get_text(app.app_url, session), "html.parser")
+    html = get_text(app.app_url, session)
 
-    button = soup.find('custom-button', attrs={'text': 'Download for Mac'})
-    target_div = button.find_parent('div', class_='cmp-smartdownloadbutton__wrapper')
-    raw_json = target_div.get('data-json')
-    parsed_data = json.loads(raw_json)
+    # Handle both escaped and unescaped JSON quotes
+    content = html.replace('\\"', '"')
 
-    version = parsed_data['data'][0]['versionNumber']
-    if not version:
-        raise ValueError("Could not determine version")
+    version_match = re.search(
+        r'"operatingSystem"\s*:\s*\{.*?"name"\s*:\s*"mac".*?'
+        r'"versionNumber"\s*:\s*\{\s*"value"\s*:\s*"([^"]+)"',
+        content,
+        re.DOTALL,
+    )
 
-    download_url = parsed_data['data'][0]['downloadLink']
-    if not download_url:
+    url_match = re.search(
+        r'"downloadLink"\s*:\s*\{\s*"url"\s*:\s*"([^"]+)"',
+        content,
+    )
+
+    if not version_match:
+        raise ValueError("Could not determine macOS version")
+
+    if not url_match:
         raise ValueError("Could not determine download URL")
+
+    version = version_match.group(1)
+    download_url = url_match.group(1)
 
     return Result(
         name=app.name,
