@@ -140,11 +140,21 @@ def validate_download_url(
         response = session.head(
             url,
             timeout=timeout,
-            allow_redirects=False,
+            allow_redirects=True,
         )
 
-        if response.status_code in (200, 301, 302, 303, 307, 308):
+        if response.status_code == 200:
             return url
+
+        if response.status_code in (403, 405):
+            with session.get(
+                url,
+                timeout=timeout,
+                allow_redirects=True,
+                stream=True,
+            ) as response:
+                if response.status_code in (200, 206):
+                    return url
 
         return "ERROR"
 
@@ -152,13 +162,8 @@ def validate_download_url(
         return "ERROR"
 
 
-# def send_email(results: list[Result]) -> None:
 def send_email(body: str) -> None:
     today = date.today().isoformat()
-    # body = "\n".join(
-    #     f"{r.name}: {r.version} -> {r.download_url}"
-    #     for r in results
-    # )
 
     msg = EmailMessage()
     msg["Subject"] = f"App versions for {today}"
