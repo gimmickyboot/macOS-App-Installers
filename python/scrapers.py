@@ -2002,6 +2002,9 @@ def scrape_teamviewerqs(session: requests.Session, app: App) -> Result:
     if not app.app_url:
         raise ValueError("app_url is required")
 
+    if not app.download_url:
+        raise ValueError("download_url is required")
+
     html = get_text(app.app_url, session)
 
     # Handle both escaped and unescaped JSON quotes
@@ -2014,24 +2017,15 @@ def scrape_teamviewerqs(session: requests.Session, app: App) -> Result:
         re.DOTALL,
     )
 
-    url_match = re.search(
-        r'"downloadLink"\s*:\s*\{\s*"url"\s*:\s*"([^"]+)"',
-        content,
-    )
-
     if not version_match:
         raise ValueError("Could not determine macOS version")
 
-    if not url_match:
-        raise ValueError("Could not determine download URL")
-
     version = version_match.group(1)
-    download_url = url_match.group(1)
 
     return Result(
         name=app.name,
         version=version,
-        download_url=validate_download_url(download_url, session)
+        download_url=validate_download_url(app.download_url, session)
     )
 
 
