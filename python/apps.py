@@ -247,6 +247,7 @@ apps = [
     App(name="Praat", app_url="https://github.com/praat/praat.github.io", file_search_strings=["dmg"], scraper=scrape_github),
     App(name="Proxyman", app_url="https://github.com/ProxymanApp/Proxyman", file_search_strings=[".dmg"], scraper=scrape_github),
     App(name="Prune", app_url="https://github.com/BIG-RAT/Prune", file_search_strings=[".zip"], scraper=scrape_github),
+    App(name="PSSO Utility", app_url="https://github.com/jamf-concepts/psso-utility", file_search_strings=[".pkg"], scraper=scrape_github),
     App(name="Pulsar", app_url="https://github.com/pulsar-edit/pulsar", file_search_strings=["arm64.dmg"], scraper=scrape_github),
     App(name="PyCharm", app_url="https://data.services.jetbrains.com/products?code=PCP&release.type=release&_=1767045118843", scraper=scrape_pycharm),
     App(name="PyMOL", app_url="https://www.pymol.org/", href_match_index=0, scraper=scrape_pymol),
