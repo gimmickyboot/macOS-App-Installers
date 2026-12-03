@@ -2029,27 +2029,6 @@ def scrape_teamviewerqs(session: requests.Session, app: App) -> Result:
     )
 
 
-def scrape_telegram(session: requests.Session, app: App) -> Result:
-    if not app.app_url:
-        raise ValueError("app_url is required")
-
-    if not app.download_url:
-        raise ValueError("download_url is required")
-
-    soup = BeautifulSoup(get_text(app.app_url, session), "html.parser")
-
-    h3_tag = soup.find("h3")
-    version = h3_tag.contents[1].strip()
-
-    download_url = app.download_url
-
-    return Result(
-        name=app.name,
-        version=version,
-        download_url=validate_download_url(download_url, session)
-    )
-
-
 def scrape_theunarchiver(session: requests.Session, app: App) -> Result:
     if not app.app_url:
         raise ValueError("app_url is required")
