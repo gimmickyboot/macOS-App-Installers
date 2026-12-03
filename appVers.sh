@@ -4,7 +4,7 @@
 # appVers.sh - script to retrieve current versions and download URLs for monitored apps
 # Mac Guy https://github.com/gimmickyboot
 #
-# v1.0.36 (01/12/2026)
+# v1.0.37 (03/12/2026)
 ###################
 
 ## uncomment the next line to output debugging to stdout
@@ -1592,7 +1592,8 @@ for theApp in $theList; do
       ;;
 
     telegram)
-      currentVers=$(/usr/bin/curl -s "https://macos.telegram.org/" | /usr/bin/grep -A2 Version | /usr/bin/tail -n 1 | /usr/bin/xmllint --html --xpath '//*/h3/text()' - | /usr/bin/xargs)
+      XML=$(/usr/bin/curl -s "https://osx.telegram.org/updates/versions.xml")
+      currentVers=$(printf '%s' "${XML}" | /usr/bin/xmllint --xpath "//rss/channel/item[1]/enclosure" - | /usr/bin/sed -n 's/.*<enclosure[^>]*sparkle:shortVersionString="\([^"]*\)".*/\1/p')
       downloadURL="https://osx.telegram.org/updates/Telegram.dmg"
       ;;
 
